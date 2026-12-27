@@ -1,0 +1,93 @@
+/* Os controles ficam disponíveis durante toda a transição. */
+:root {
+  --motion-fast: 160ms;
+  --motion-enter: 280ms;
+  --motion-line: 350ms;
+  --motion-ease: cubic-bezier(.22,1,.36,1);
+  --motion-snap: cubic-bezier(.4,0,.2,1);
+}
+:root.motion-light {--motion-enter:160ms;--motion-line:180ms}
+
+.top nav a.move-indicator[aria-current]::after {
+  transform-origin:left center;
+  animation:angle-slide var(--motion-enter) var(--motion-snap);
+}
+@keyframes angle-slide {
+  from {transform:translateX(var(--nav-delta)) scaleX(var(--nav-ratio)) skewX(-30deg)}
+  to {transform:translateX(0) scaleX(1) skewX(0deg)}
+}
+
+main[data-motion=view] :is(.intro h1,.strategy [data-hold] strong,.coverName),
+main[data-motion] :is(.aimStart,.actionrow h2,.actionrow p) {
+  animation:angle-arrive var(--motion-enter) var(--motion-ease);
+}
+main[data-motion=back] {--motion-direction:-1}
+@keyframes angle-arrive {
+  from {opacity:.38;transform:translateX(calc(12px * var(--motion-direction,1)))}
+}
+
+main[data-motion=view] :is(.summary,.records,.track,.aimPractice,.session .note),
+main[data-motion] :is(.aimDemo,.aimArea,.todayCover) {
+  animation:angle-focus var(--motion-line) var(--motion-ease);
+}
+@keyframes angle-focus { from {opacity:.48} }
+
+/* Um corte diagonal sai do eixo entre a explicação e o diagrama. */
+:root:not(.motion-light) main[data-motion] .aimDemo::after {
+  content:"";
+  position:absolute;
+  inset:-1px 0;
+  pointer-events:none;
+  background:currentColor;
+  opacity:0;
+  animation:angle-cut var(--motion-line) var(--motion-ease);
+}
+main[data-motion] .aimDemo {overflow:hidden}
+@keyframes angle-cut {
+  from {transform:translateX(-68%) skewX(-30deg);opacity:.14}
+  to {transform:translateX(-133%) skewX(-30deg);opacity:0}
+}
+
+main[data-motion=view] :is(.meter i,.segments .ok), .segments .filled-step {
+  transform-origin:left center;
+  animation:angle-measure var(--motion-line) var(--motion-ease);
+}
+@keyframes angle-measure {from {transform:scaleX(0)}}
+main:is([data-motion=next],[data-motion=back]) .aimChapters [aria-pressed=true] {
+  position:relative;border-bottom-color:var(--edge)
+}
+main:is([data-motion=next],[data-motion=back]) .aimChapters [aria-pressed=true]::after {
+  content:"";position:absolute;inset:auto 0 -2px;height:2px;background:var(--lime);
+  transform-origin:left;animation:angle-measure var(--motion-enter) var(--motion-ease)
+}
+main[data-motion=back] .aimChapters [aria-pressed=true]::after {transform-origin:right}
+main[data-motion] .current .row-index {
+  transform-origin:center;
+  animation:angle-lock var(--motion-enter) var(--motion-ease);
+}
+@keyframes angle-lock {from {transform:scale(.82);opacity:.5}}
+main[data-motion] .todayCover .pin{animation:angle-target var(--motion-line) var(--motion-ease)}
+@keyframes angle-target{from{transform:scale(1.55);opacity:0}}
+main[data-motion=view] .bar::after {
+  transform-origin:center bottom;
+  animation:angle-rise var(--motion-line) var(--motion-ease);
+}
+@keyframes angle-rise {from {transform:scaleY(0)}}
+
+dialog[open] {animation:angle-open var(--motion-fast) var(--motion-ease)}
+dialog[open]::backdrop {animation:angle-focus var(--motion-fast) var(--motion-ease)}
+@keyframes angle-open {
+  from {opacity:.4;transform:translateY(8px) scale(.99)}
+}
+
+@media (hover:hover) {
+  .todayCover img,.todayCover .pin{transition:transform .45s var(--motion-ease)}
+  .todayCover:hover img{transform:scale(1.04)}
+  .todayCover:hover .pin{transform:scale(.84)}
+  :is(.row,.todayCover span,.assignment .outline,.aimPractice .primary,.aimContinue .link) > svg:last-child {
+    transition:transform var(--motion-fast) var(--motion-ease);
+  }
+  :is(.row:hover,.todayCover:hover span,.assignment .outline:hover,.aimPractice .primary:hover,.aimContinue .link:hover) > svg:last-child {
+    transform:translateX(3px);
+  }
+}
